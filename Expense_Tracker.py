@@ -1,4 +1,3 @@
-import csv
 from decimal import Decimal
 from prettytable import PrettyTable
 from datetime import datetime
@@ -28,30 +27,31 @@ def main():
                 add_expense(connection, cursor)
             case 2:
                 print("\n")
-                view_expenses(connection, cursor)
+                view_expenses(cursor)
             case 3:
                 print("\n")
-                search_by_date(filename)
+                search_by_date(cursor)
             case 4:
                 print("\n")
-                total_expenses_by_month(filename)
+                total_expenses_by_month(cursor)
             case 5:
                 print("\nExiting the program")
+                connection.close()
                 exit()
 
 def add_expense(connection, cursor):
     amount = get_amount()
-    category = input("Enter Category: ")
+    category = input("Enter Category: ").strip()
     date = get_date()
     description = input("Enter Description: ")
     query = ''' 
         INSERT INTO expenses (amount, category, date, description) 
         VALUES (?, ?, ?, ?)
     '''
-    cursor.execute(query, (str(amount), category, date, description))
+    cursor.execute(query, (str(amount), category, date.strftime("%Y-%m-%d"), description))
     connection.commit()
 
-def view_expenses(connection, cursor):
+def view_expenses(cursor):
     res = cursor.execute(''' SELECT * FROM expenses ''')
     rows = res.fetchall()
     headers = [column[0] for column in cursor.description]
@@ -65,70 +65,58 @@ def view_expenses(connection, cursor):
 
     print(table)
             
-def search_by_date(filename):
-    with open(filename, mode='r', encoding='utf-8', newline='') as file:
-        reader = csv.reader(file)
-        headers = next(reader)
-        table = PrettyTable()
-        table.field_names = headers
+def search_by_date(cursor):
+    while True:
+        print("From date")
+        from_date = get_date()
+        print("To date")
+        to_date = get_date()
+        if(from_date > to_date):
+            print("From date cannot be later than the to date\n")
+            continue
+        break
 
-        while True:
-            from_date = input("From Date: ")
-            try:
-                from_date = datetime.strptime(from_date, "%m/%d/%Y")
-                break
-            except ValueError:
-                print("Invalid From Date! Try Again.")
-        while True:
-            to_date = input("To Date: ")
-            try:
-                to_date = datetime.strptime(to_date, "%m/%d/%Y")
-                break
-            except ValueError:
-                print("Invalid To Date! Try Again.")
+    query = (f''' SELECT * from expenses WHERE date BETWEEN ? AND ? ''')
+    res = cursor.execute(query, (from_date, to_date))
+    rows = res.fetchall()
+    headers = [column[0] for column in cursor.description]
+    table = PrettyTable()
+    table.field_names = headers
 
-        if from_date > to_date:
-            print("\nFrom Date cannot be after To Date!")
-            return
+    for row in rows:
+        amount, category, date, description = row
+        f_amount = f"${amount:.2f}"
+        table.add_row([f_amount, category, date, description])
 
-        for row in reader:
-            row[2] = datetime.strptime(row[2], "%m/%d/%Y")
-            if row[2] < from_date or row[2] > to_date:
-                continue
-            else:
-                table.add_row(row)
-
-        table.custom_format['Date'] = lambda field, value: value.strftime("%m/%d/%Y")
-        print(table)
+    print(table)
 
 
-def total_expenses_by_month(filename):
-    with open(filename, mode='r', encoding='utf-8', newline='') as file:
-        total = Decimal("0.00")
-        reader = csv.reader(file)
-        headers = next(reader)
-        table = PrettyTable()
-        table.field_names = headers
+def total_expenses_by_month(cursor):
+    while True:
+        try:
+            year = input("Enter a year: ")
+            datetime.strptime(year, "%Y")
+            break
+        except ValueError:
+            print("Invalid year value. Try again.")
+    year_start = f"{year}-01-01"
+    year_end = f"{year}-12-31"
+    query = (f''' SELECT * from expenses WHERE date between  ? AND ? ''')
+    res = cursor.execute(query, (year_start, year_end))
+    rows = res.fetchall()
+    headers = [column[0] for column in cursor.description]
+    table = PrettyTable()
+    table.field_names = headers
 
-        while True:
-            month = input("Which Month's Expenses Would You Like to See: ").strip().title()
-            try:
-                month_index = list(calendar.month_name).index(month)
-                break
-            except ValueError:
-                print("Invalid input! Try again.")
+    total = 0
+    for row in rows:
+        total += row[0]
+        amount, category, date, description = row
+        f_amount = f"${amount:.2f}"
+        table.add_row([f_amount, category, date, description])
 
-        for row in reader:
-            row_month = row[2].split("/")[0]
-            if int(row_month) == month_index:
-                table.add_row(row)
-                total += Decimal(row[0].replace("$", ""))
-            else:
-                continue
-
-        print(f"\nYour total for the month of {month} is ${total}\n")
-        print(table)
-
+    print(f"\nYour {year}'s total is ${total}")
+    print(table)
 
 # getters and limit checkers
 def get_choice():
@@ -158,8 +146,7 @@ def get_date():
     while True:
         try:
             date = input("Enter Date (MM-DD-YYYY): ")
-            datetime.strptime(date, "%m-%d-%Y")
-            return date
+            return datetime.strptime(date, "%m-%d-%Y")
         except ValueError:
             print("Invalid date format! Try again.")
 
