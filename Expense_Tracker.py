@@ -1,11 +1,17 @@
-import csv
 from decimal import Decimal
 from prettytable import PrettyTable
 from datetime import datetime
 import calendar
+import sqlite3
 
 def main():
-    filename = "expenses.csv"
+    connection = sqlite3.connect("expenses.db")
+    cursor = connection.cursor()
+
+    # check to see if the table exists, if not create it
+    cursor.execute('''CREATE TABLE IF NOT EXISTS expenses
+                   (amount REAL, category TEXT, date TEXT, description TEXT)''')
+    
     while(True): 
         print("\nExpense Tracker")
         print("1. Add Expense")
@@ -13,132 +19,137 @@ def main():
         print("3. Search Expenses by Date")
         print("4. Show Total Expenses")
         print("5. Exit")
-        choice = int(input("Choose an option: "))
-
-        if choice < 1 or choice > 5: 
-            print("\nInvalid input! Try Again.\n")
-            continue
+        choice = get_choice()
 
         match(choice):
             case 1:
                 print("\n")
-                add_expense(filename)
+                add_expense(connection, cursor)
             case 2:
                 print("\n")
-                view_expenses(filename)
+                view_expenses(cursor)
             case 3:
                 print("\n")
-                search_by_date(filename)
+                search_by_date(cursor)
             case 4:
                 print("\n")
-                total_expenses_by_month(filename)
+                total_expenses_by_month(cursor)
             case 5:
                 print("\nExiting the program")
+                connection.close()
                 exit()
 
-def add_expense(filename):
-    amount = Decimal(input("Enter Amount: ")).quantize(Decimal("0.01"))
-    category = input("Enter Category: ")
-    while True:
-        date = input("Enter Date (MM/DD/YYYY): ")
+def add_expense(connection, cursor):
+    amount = get_amount()
+    category = input("Enter Category: ").strip()
+    date = get_date()
+    description = input("Enter Description: ")
+    query = ''' 
+        INSERT INTO expenses (amount, category, date, description) 
+        VALUES (?, ?, ?, ?)
+    '''
+    cursor.execute(query, (str(amount), category, date.strftime("%Y-%m-%d"), description))
+    connection.commit()
 
+def view_expenses(cursor):
+    res = cursor.execute(''' SELECT * FROM expenses ''')
+    rows = res.fetchall()
+    headers = [column[0] for column in cursor.description]
+    table = PrettyTable()
+    table.field_names = headers
+
+    for row in rows:
+        amount, category, date, description = row
+        f_amount = f"${amount:.2f}"
+        table.add_row([f_amount, category, date, description])
+
+    print(table)
+            
+def search_by_date(cursor):
+    while True:
+        print("From date")
+        from_date = get_date()
+        print("To date")
+        to_date = get_date()
+        if(from_date > to_date):
+            print("From date cannot be later than the to date\n")
+            continue
+        break
+
+    query = (f''' SELECT * from expenses WHERE date BETWEEN ? AND ? ''')
+    res = cursor.execute(query, (from_date, to_date))
+    rows = res.fetchall()
+    headers = [column[0] for column in cursor.description]
+    table = PrettyTable()
+    table.field_names = headers
+
+    for row in rows:
+        amount, category, date, description = row
+        f_amount = f"${amount:.2f}"
+        table.add_row([f_amount, category, date, description])
+
+    print(table)
+
+
+def total_expenses_by_month(cursor):
+    while True:
         try:
-            datetime.strptime(date, "%m/%d/%Y")
+            year = input("Enter a year: ")
+            datetime.strptime(year, "%Y")
             break
         except ValueError:
-            print("Invalid Date! Try Again.")
-    description = input("Enter Description: ")
-    with open(filename, mode="a", encoding='utf-8', newline='') as file:
-        writer = csv.writer(file)
-        writer.writerow([f"${amount}", category, date, description])
+            print("Invalid year value. Try again.")
+    year_start = f"{year}-01-01"
+    year_end = f"{year}-12-31"
+    query = (f''' SELECT * from expenses WHERE date between  ? AND ? ''')
+    res = cursor.execute(query, (year_start, year_end))
+    rows = res.fetchall()
+    headers = [column[0] for column in cursor.description]
+    table = PrettyTable()
+    table.field_names = headers
 
-def view_expenses(filename):
-    with open(filename, mode='r', encoding='utf-8', newline='') as file:
-        reader = csv.reader(file)
-        headers = next(reader)
-        table = PrettyTable()
-        table.field_names = headers
+    total = 0
+    for row in rows:
+        total += row[0]
+        amount, category, date, description = row
+        f_amount = f"${amount:.2f}"
+        table.add_row([f_amount, category, date, description])
 
-        sorting = input("Sort By (Amount, Category, Date): ").strip().title()
+    print(f"\nYour {year}'s total is ${total}")
+    print(table)
 
-        for row in reader:
-            row[0] = Decimal(row[0].replace("$", ""))
-            row[2] = datetime.strptime(row[2], "%m/%d/%Y")
-            table.add_row(row)
-
-        if sorting in table.field_names:
-            table.sortby = sorting
-            table.reversesort = True
-        else:
-            print("Invalid sorting option")
-
-        table.custom_format['Amount'] = lambda field, value: f"${value:.2f}"
-        table.custom_format['Date'] = lambda field, value: value.strftime("%m/%d/%Y")
-        print(table)
-            
-def search_by_date(filename):
-    with open(filename, mode='r', encoding='utf-8', newline='') as file:
-        reader = csv.reader(file)
-        headers = next(reader)
-        table = PrettyTable()
-        table.field_names = headers
-
-        while True:
-            from_date = input("From Date: ")
-            try:
-                from_date = datetime.strptime(from_date, "%m/%d/%Y")
-                break
-            except ValueError:
-                print("Invalid From Date! Try Again.")
-        while True:
-            to_date = input("To Date: ")
-            try:
-                to_date = datetime.strptime(to_date, "%m/%d/%Y")
-                break
-            except ValueError:
-                print("Invalid To Date! Try Again.")
-
-        if from_date > to_date:
-            print("\nFrom Date cannot be after To Date!")
-            return
-
-        for row in reader:
-            row[2] = datetime.strptime(row[2], "%m/%d/%Y")
-            if row[2] < from_date or row[2] > to_date:
+# getters and limit checkers
+def get_choice():
+    while True:
+        try:
+            choice = int(input("Choose an option: "))
+            if choice < 1 or choice > 5: 
+                print("Please choose a number between 1 and 5.")
                 continue
-            else:
-                table.add_row(row)
+            return choice
+        except ValueError:
+            print("Invalid value! Please try again")
 
-        table.custom_format['Date'] = lambda field, value: value.strftime("%m/%d/%Y")
-        print(table)
-
-
-def total_expenses_by_month(filename):
-    with open(filename, mode='r', encoding='utf-8', newline='') as file:
-        total = Decimal("0.00")
-        reader = csv.reader(file)
-        headers = next(reader)
-        table = PrettyTable()
-        table.field_names = headers
-
-        while True:
-            month = input("Which Month's Expenses Would You Like to See: ").strip().title()
-            try:
-                month_index = list(calendar.month_name).index(month)
-                break
-            except ValueError:
-                print("Invalid input! Try again.")
-
-        for row in reader:
-            row_month = row[2].split("/")[0]
-            if int(row_month) == month_index:
-                table.add_row(row)
-                total += Decimal(row[0].replace("$", ""))
-            else:
+def get_amount():
+    while True:
+        try:
+            amount = Decimal(input("Enter Amount: "))
+            if not amount.is_finite() or amount <= 0:
+                print("The amount must be a number higher than $0.00")
                 continue
+            amount.quantize(Decimal("0.01"))
+            return amount
+        except ValueError:
+            print("Invalid value! Please try again.")
 
-        print(f"\nYour total for the month of {month} is ${total}\n")
-        print(table)
+def get_date():
+    while True:
+        try:
+            date = input("Enter Date (MM-DD-YYYY): ")
+            return datetime.strptime(date, "%m-%d-%Y")
+        except ValueError:
+            print("Invalid date format! Try again.")
+
 
 if __name__ == '__main__':
     main()
