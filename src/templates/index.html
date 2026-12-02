@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Expenses | Expense Tracker{% endblock %}
+{% block content %}
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">YOUR FINANCES, AT A GLANCE</p>
+            <h1>Expenses</h1>
+            <p class="page-description">Keep track of where your money goes.</p>
+        </div>
+        <a class="button button-primary" href="{{ url_for('create_new_expense') }}">
+            <span aria-hidden="true">+</span> Add expense
+        </a>
+    </section>
+
+    <section class="expense-card" aria-labelledby="expense-list-title">
+        <div class="card-heading">
+            <div>
+                <h2 id="expense-list-title">Recent expenses</h2>
+                <p>{{ expenses|length }} expense{% if expenses|length != 1 %}s{% endif %} recorded</p>
+            </div>
+        </div>
+        {% if expenses %}
+            <ul class="expense-list">
+                {% for expense in expenses %}
+                    <li class="expense-item">
+                        <div class="expense-icon" aria-hidden="true">{{ expense[2][:1]|upper }}</div>
+                        <div class="expense-details">
+                            {% if expense[4] %}
+                                <span class="expense-description">{{ expense[4] }}</span>
+                                <span class="expense-category">{{ expense[2] }}</span>
+                            {% else %}
+                                <span class="expense-description">{{ expense[2] }}</span>
+                            {% endif %}
+                        </div>
+                        <span class="expense-amount">${{ "{:,.2f}".format(expense[1] / 100) }}</span>
+                        <div class="expense-actions">
+                            <button class="button expense-action-button" type="button"
+                                    aria-label="Edit {{ expense[2] }} expense">Edit</button>
+                            <button class="button expense-action-button expense-delete-button" type="button"
+                                    aria-label="Delete {{ expense[2] }} expense">Delete</button>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div class="empty-state">
+                <div class="empty-icon" aria-hidden="true">+</div>
+                <h3>No expenses yet</h3>
+                <p>Your expenses will show up here once you add one.</p>
+                <a class="button button-secondary" href="{{ url_for('create_new_expense') }}">Add your first expense</a>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

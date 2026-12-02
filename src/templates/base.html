@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Expense Tracker{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <nav class="navigation page-width" aria-label="Main navigation">
+            <a class="brand" href="{{ url_for('home') }}">
+                <span class="brand-mark" aria-hidden="true">E</span>
+                <span>Expense Tracker</span>
+            </a>
+            <div class="navigation-links">
+                <a class="nav-link{% if request.endpoint == 'home' %} is-active{% endif %}"
+                   href="{{ url_for('home') }}"
+                   {% if request.endpoint == 'home' %}aria-current="page"{% endif %}>Home</a>
+                <a class="nav-link{% if request.endpoint == 'create_new_expense' %} is-active{% endif %}"
+                   href="{{ url_for('create_new_expense') }}"
+                   {% if request.endpoint == 'create_new_expense' %}aria-current="page"{% endif %}>Create expense</a>
+            </div>
+        </nav>
+    </header>
+    <main class="page-width page-content">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
