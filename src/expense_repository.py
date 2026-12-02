@@ -28,7 +28,10 @@ def view_expenses():
 
     try:
         cursor = connection.execute(
-            ''' SELECT amount, category, date, description FROM expenses '''
+            '''
+                SELECT id, amount, category, date, description
+                FROM expenses
+            '''
         )
 
         expenses = cursor.fetchall()
@@ -43,7 +46,7 @@ def search_by_date(from_date, to_date):
     try:
         cursor = connection.execute(
             ''' 
-                SELECT amount, category, date, description 
+                SELECT id, amount, category, date, description
                 FROM expenses
                 WHERE date BETWEEN ? AND ?
             ''',
@@ -78,5 +81,44 @@ def get_expenses_by_year(year):
 
         return cursor.fetchall()
 
+    finally:
+        connection.close()
+
+def delete_expense(expense_id):
+    connection = get_connection()
+
+    try:
+        connection.execute(
+            '''
+                DELETE FROM expenses
+                WHERE id = ?
+            ''',
+            (expense_id,)
+        )
+
+        connection.commit()
+    finally:
+        connection.close()
+
+def update_expense(expense_id, amount, category, expense_date, description):
+    connection = get_connection()
+
+    try:
+        connection.execute(
+            '''
+                UPDATE expenses
+                SET amount = ?, category = ?, date = ?, description = ?
+                WHERE id = ?
+            ''',
+            (
+                amount,
+                category,
+                expense_date,
+                description,
+                expense_id
+            )
+        )
+
+        connection.commit()
     finally:
         connection.close()

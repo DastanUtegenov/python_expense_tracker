@@ -1,6 +1,7 @@
 import database
 import expense_service
 
+
 def main():
     database.initialize_database()
     while(True):
@@ -24,11 +25,11 @@ def main():
                 print("\n")
                 expenses = expense_service.view_expenses()
 
-                for amount, category, expense_date, description in expenses:
+                for expense_id, amount, category, expense_date, description in expenses:
                     dollars = amount / 100
 
                     print(
-                        f"${dollars:.2f} | {category} | "
+                        f"#{expense_id} | ${dollars:.2f} | {category} | "
                         f"{expense_date} | {description}"
                     )
             case 3:
@@ -39,11 +40,11 @@ def main():
                 to_date = input()
                 expenses = expense_service.search_by_date(from_date, to_date)
                 
-                for amount, category, expense_date, description in expenses:
+                for expense_id, amount, category, expense_date, description in expenses:
                     dollars = amount / 100
 
                     print(
-                        f"${dollars:.2f} | {category} | "
+                        f"#{expense_id} | ${dollars:.2f} | {category} | "
                         f"{expense_date} | {description}"
                     )
             case 4:

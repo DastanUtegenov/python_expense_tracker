@@ -66,3 +66,43 @@ def get_expenses_by_month(
 
     return expense_repository.get_expenses_by_year(year)
 
+def delete_expense(
+        expense_id
+    ):
+    return expense_repository.delete_expense(expense_id)
+
+def update_expense(
+        expense_id,
+        amount,
+        category,
+        expense_date,
+        description
+    ):
+    try:
+        amount = Decimal(amount)
+    except InvalidOperation:
+        raise ValueError("Invalid amount")
+
+    if not amount.is_finite() or amount <= 0:
+        raise ValueError("Amount must be greater than zero")
+
+    if amount != amount.quantize(Decimal("0.01")):
+        raise ValueError("Amount cannot have more than two decimal places")
+
+    amount_in_cents = int(amount * 100)
+
+    if not category.strip():
+        raise ValueError("Category cannot be empty")
+
+    date.fromisoformat(expense_date)
+
+    expense = Expense(
+        id=expense_id,
+        amount=amount_in_cents,
+        category=category.strip(),
+        date=expense_date,
+        description=description
+    )
+
+    expense_repository.update_expense(expense)
+
