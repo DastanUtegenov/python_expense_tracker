@@ -40,6 +40,7 @@ def view_expenses():
     finally:
         connection.close()
 
+
 def search_by_date(from_date, to_date):
     connection = get_connection()
 
@@ -84,6 +85,24 @@ def get_expenses_by_year(year):
     finally:
         connection.close()
 
+def get_expense(expense_id):
+    connection = get_connection()
+
+    try:
+        cursor = connection.execute(
+            '''
+                SELECT id, amount, category, date, description
+                FROM expenses
+                WHERE id = ?
+            ''',
+            (expense_id,)
+        )
+        expenses = cursor.fetchall()
+        
+        return expenses
+    finally:
+        connection.close()
+
 def delete_expense(expense_id):
     connection = get_connection()
 
@@ -100,7 +119,7 @@ def delete_expense(expense_id):
     finally:
         connection.close()
 
-def update_expense(expense_id, amount, category, expense_date, description):
+def update_expense(expense: Expense):
     connection = get_connection()
 
     try:
@@ -111,11 +130,11 @@ def update_expense(expense_id, amount, category, expense_date, description):
                 WHERE id = ?
             ''',
             (
-                amount,
-                category,
-                expense_date,
-                description,
-                expense_id
+                expense.amount,
+                expense.category,
+                expense.date,
+                expense.description,
+                expense.id
             )
         )
 

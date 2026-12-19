@@ -6,3 +6,4 @@ class Expense:
     category: str
     date: str
     description: str
+    id: int | None = None
