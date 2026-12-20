@@ -1,29 +1,56 @@
-# Python Expense Tracker
+Expense Tracker
 
-A command-line expense tracker built with Python and SQLite. Allows users to record expenses, view transaction history, search by date range, and generate yearly spending summaries.
+A full-stack web application for tracking and managing personal expenses, built with Python, Flask, and SQLite.
 
-## Features
-- Add and view expenses
-- Search expenses by date range
-- Generate monthly spending summaries by year
-- Store expense data persistently using SQLite
-- Use integer cents for accurate monetary calculations
+Features
 
-## Technologies
-- Python
-- SQLite
-- Dataclasses
-- Decimal
+Create, view, edit, and delete expenses.
 
-## Project Structure
-- `main.py` – Command-line interface
-- `database.py` – Database initialization and connections
-- `expense.py` – Expense data model
-- `expense_repository.py` – Database queries and operations
-- `expense_service.py` – Business logic and validation
+Dedicated transaction history page.
 
-## Run
+Persistent SQLite database.
 
-```bash
-python src/main.py
-```
+Server-side input validation.
+
+Accurate monetary calculations using integer cents.
+
+Responsive web interface built with Bootstrap and custom CSS.
+
+Modular architecture with separate presentation, service, and repository layers.
+
+Technologies
+
+Python
+
+Flask
+
+SQLite
+
+HTML, CSS, and Bootstrap
+
+Jinja2
+
+Getting Started
+
+Install dependencies:
+
+pip install flask
+
+Run the application:
+
+cd src
+python app.py
+
+Open http://127.0.0.1:5000 in your browser.
+
+Planned Improvements
+
+Interactive transaction filtering and sorting.
+
+JavaScript-based user interactions.
+
+Spending analytics and visualizations.
+
+Automated testing.
+
+Public deployment.
