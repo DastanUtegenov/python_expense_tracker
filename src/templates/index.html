@@ -1,54 +1,91 @@
 {% extends "base.html" %}
 {% block title %}Expenses | Expense Tracker{% endblock %}
 {% block content %}
-    <section class="page-heading">
-        <div>
-            <p class="eyebrow">YOUR FINANCES, AT A GLANCE</p>
-            <h1>Expenses</h1>
-            <p class="page-description">Keep track of where your money goes.</p>
+{% macro icon(name) %}
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+    {% if name == 'search' %}
+        <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+    {% elif name == 'filter' %}
+        <path d="M3 4h18v3l-7 7v7l-4-2v-5L3 7z"/>
+    {% elif name in ['groceries', 'shopping'] %}
+        <path d="M2 4h3l3 11h11l2-8H6"/><circle cx="10" cy="19" r="1.5"/><circle cx="18" cy="19" r="1.5"/>
+    {% elif name in ['coffee', 'cafe'] %}
+        <path d="M4 9h13v7a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM17 10h2a3 3 0 0 1 0 6h-2M6 3v3m4-3v3m4-3v3"/>
+    {% elif name in ['dining', 'food', 'restaurant'] %}
+        <path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18M19 21V3q-5 2-4 11h4"/>
+    {% elif name in ['transport', 'transportation', 'travel'] %}
+        <rect x="5" y="3" width="14" height="15" rx="4"/><path d="M5 11h14M8 15h1m6 0h1M9 18l-3 3m9-3 3 3"/>
+    {% elif name in ['health', 'fitness', 'gym'] %}
+        <rect x="4" y="5" width="4" height="14" rx="1"/><rect x="16" y="5" width="4" height="14" rx="1"/><path d="M8 12h8M2 9v6m20-6v6"/>
+    {% else %}
+        <path d="M5 3h14v18l-4-2-3 2-3-2-4 2zM9 8h6m-6 5h4"/>
+    {% endif %}
+</svg>
+{% endmacro %}
+<div class="ledger">
+    <section class="summary" aria-label="Monthly spending">
+        <div id="month-label">This month</div>
+        <h1 id="month-total"></h1>
+        <div class="summary-actions">
+            <span>Total spending this month</span>
+            <a class="button button-primary" href="{{ url_for('create_new_expense') }}">+ New expense</a>
         </div>
-        <a class="button button-primary" href="{{ url_for('create_new_expense') }}">
-            <span aria-hidden="true">+</span> Add expense
-        </a>
     </section>
 
-    <section class="expense-card" aria-labelledby="expense-list-title">
-        <div class="card-heading">
-            <div>
-                <h2 id="expense-list-title">Recent expenses</h2>
-                <p>{{ expenses|length }} expense{% if expenses|length != 1 %}s{% endif %} recorded</p>
-            </div>
+    <section aria-labelledby="transactions">
+        <div class="toolbar">
+            <h2 id="transactions">Transactions</h2>
+            <button disabled aria-label="Search transactions">{{ icon('search') }}</button>
+            <button disabled aria-label="Filter by date">{{ icon('filter') }}</button>
         </div>
-        {% if expenses %}
-            <ul class="expense-list">
-                {% for expense in expenses %}
-                    <li class="expense-item">
-                        <div class="expense-icon" aria-hidden="true">{{ expense[2][:1]|upper }}</div>
-                        <div class="expense-details">
-                            {% if expense[4] %}
-                                <span class="expense-description">{{ expense[4] }}</span>
-                                <span class="expense-category">{{ expense[2] }}</span>
-                            {% else %}
-                                <span class="expense-description">{{ expense[2] }}</span>
-                            {% endif %}
+        <div class="chips" aria-label="Categories" role="group">
+            <button disabled aria-pressed="true">All expenses</button>
+            {% for category in expenses|map(attribute=2)|unique %}
+                <button disabled aria-pressed="false">{{ category }}</button>
+            {% endfor %}
+        </div>
+        {% for day, items in expenses|groupby(3)|reverse %}
+            <section class="day">
+                <h3><time datetime="{{ day }}">{{ day }}</time></h3>
+                {% for id, cents, category, date, description in items %}
+                    <div class="transaction">
+                        <span class="badge">{{ icon('coffee' if description and 'coffee' in description|lower else category|lower) }}</span>
+                        <div class="details">
+                            <strong>{{ description or category }}</strong>
+                            {% if description %}<span>{{ category }}</span>{% endif %}
                         </div>
-                        <span class="expense-amount">${{ "{:,.2f}".format(expense[1] / 100) }}</span>
-                        <div class="expense-actions">
-                            <button class="button expense-action-button" type="button"
-                                    aria-label="Edit {{ expense[2] }} expense">Edit</button>
-                            <button class="button expense-action-button expense-delete-button" type="button"
-                                    aria-label="Delete {{ expense[2] }} expense">Delete</button>
-                        </div>
-                    </li>
+                        <strong class="amount">${{ "{:,.2f}".format(cents / 100) }}</strong>
+                        <details name="actions">
+                            <summary aria-label="Actions for {{ description or category }}">•••</summary>
+                            <div class="menu">
+                                <a href="{{ url_for('edit_expense', expense_id=id) }}">Edit</a>
+                                <button type="button" commandfor="delete-{{ id }}" command="show-modal"
+                                        aria-haspopup="dialog">Delete</button>
+                            </div>
+                        </details>
+                        <dialog class="delete-dialog" id="delete-{{ id }}"
+                                aria-labelledby="delete-title-{{ id }}" aria-describedby="delete-message-{{ id }}">
+                            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                                <path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/>
+                            </svg>
+                            <h2 id="delete-title-{{ id }}">Delete expense?</h2>
+                            <p id="delete-message-{{ id }}">
+                                This will permanently delete <strong>{{ description or category }}</strong>
+                                (${{ "{:,.2f}".format(cents / 100) }}). You can’t undo this action.
+                            </p>
+                            <form method="post" action="{{ url_for('del_expense', expense_id=id) }}">
+                                <button class="button" type="button" commandfor="delete-{{ id }}"
+                                        command="close" autofocus>Cancel</button>
+                                <button class="button delete-confirm" type="submit">Delete expense</button>
+                            </form>
+                        </dialog>
+                    </div>
                 {% endfor %}
-            </ul>
+            </section>
         {% else %}
-            <div class="empty-state">
-                <div class="empty-icon" aria-hidden="true">+</div>
-                <h3>No expenses yet</h3>
-                <p>Your expenses will show up here once you add one.</p>
-                <a class="button button-secondary" href="{{ url_for('create_new_expense') }}">Add your first expense</a>
-            </div>
-        {% endif %}
+            <p id="empty">No expenses yet.</p>
+        {% endfor %}
     </section>
+</div>
+<script src="{{url_for('static', filename='script.js')}}" ></script>
 {% endblock %}

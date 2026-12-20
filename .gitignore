@@ -1,0 +1,28 @@
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+*.key
+*.pem
+
+# Expense data and SQLite temporary files
+*.db
+*.sqlite
+*.sqlite3
+*.db-*
+*.sqlite-*
+*.sqlite3-*
+
+# Python bytecode and virtual environments
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Local test output and logs
+.pytest_cache/
+.coverage
+htmlcov/
+*.log

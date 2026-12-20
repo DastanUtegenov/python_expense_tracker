@@ -39,6 +39,7 @@ def create_expense(
 def view_expenses():
     return expense_repository.view_expenses()
 
+
 def search_by_date(
             from_date, 
             to_date
@@ -65,6 +66,11 @@ def get_expenses_by_month(
         print("Invalid year")
 
     return expense_repository.get_expenses_by_year(year)
+
+def get_expense(
+        expense_id    
+    ):
+    return expense_repository.get_expense(expense_id)
 
 def delete_expense(
         expense_id
