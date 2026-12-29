@@ -221,6 +221,121 @@ h1, h2, h3, p {
     color: var(--muted);
 }
 
+.date-wrapper {
+    position: relative;
+    flex: none;
+}
+
+#date-button:hover,
+.date-wrapper:has(#date-dropdown:not([hidden])) #date-button {
+    background: var(--chip);
+    color: var(--accent);
+}
+
+#date-dropdown:not([hidden]) {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 3;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 12px 18px;
+    width: min(284px, 92vw);
+    padding: 14px 18px 18px;
+    background: var(--surface);
+    border: 1px solid #354254;
+    border-radius: 16px;
+    box-shadow: 0 12px 32px #0006;
+}
+
+#date-dropdown strong {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    font-size: 16px;
+}
+
+#date-dropdown label {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+#date-dropdown input {
+    background: var(--background);
+    font-size: 16px;
+    color-scheme: dark;
+}
+
+#date-dropdown input:focus {
+    outline: 1px solid var(--accent);
+    outline-offset: 0;
+}
+
+#clear-date {
+    grid-area: 1 / 2;
+    justify-self: end;
+    width: auto;
+    height: 32px;
+    padding: 0 10px;
+    margin-right: -8px;
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--accent);
+}
+
+#clear-date:hover {
+    background: var(--chip);
+}
+
+.search-wrapper {
+    display: flex;
+    align-items: center;
+    width: 36px;
+    min-width: 36px;
+    overflow: hidden;
+    border-radius: 18px;
+    transition: width 200ms ease, background-color 200ms ease;
+}
+
+.search-wrapper:has(input:not([hidden])) {
+    width: min(180px, 46%);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.search-wrapper:focus-within {
+    box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.search-wrapper button,
+.toolbar > button {
+    flex-shrink: 0;
+}
+
+.search-wrapper button:focus {
+    outline: none;
+}
+
+.search-wrapper button:hover,
+.search-wrapper:focus-within button {
+    color: var(--accent);
+}
+
+.search-wrapper input {
+    height: 36px;
+    padding: 0 10px 0 4px;
+    border: 0;
+    background: transparent;
+    outline: none;
+    font-size: 16px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .search-wrapper {
+        transition: none;
+    }
+}
+
 summary:hover, details[open] summary {
     background: var(--chip);
     color: var(--accent);
@@ -597,9 +712,19 @@ input, textarea {
 }
 
 .overview-charts section {
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: var(--space);
+}
+
+.monthly-chart {
+    position: relative;
+    height: clamp(190px, 22vw, 260px);
+}
+
+.overview-charts canvas {
+    max-width: 100%;
 }
 
 .overview .spending-bars {

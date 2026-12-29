@@ -24,7 +24,7 @@
 {% endmacro %}
 <div class="ledger">
     <section class="summary" aria-label="Monthly spending">
-        <div id="month-label">This month</div>
+        <div id="month-label"><span id="month-year">This month</span></div>
         <h1 id="month-total"></h1>
         <div class="summary-actions">
             <span>Total spending this month</span>
@@ -35,20 +35,38 @@
     <section aria-labelledby="transactions">
         <div class="toolbar">
             <h2 id="transactions">Transactions</h2>
-            <button disabled aria-label="Search transactions">{{ icon('search') }}</button>
-            <button disabled aria-label="Filter by date">{{ icon('filter') }}</button>
+            <search class="search-wrapper">
+                <button aria-label="Search transactions" id="search-button">
+                    {{ icon('search') }}
+                </button>
+                <input type="search" id="search-input" placeholder="Search transactions..." hidden>
+            </search>
+            <div class="date-wrapper">
+                <button aria-label="Filter by date" id="date-button" aria-controls="date-dropdown">
+                    {{ icon('filter') }}
+                </button>
+                <form id="date-dropdown" aria-label="Date range" hidden>
+                    <strong>Date range</strong>
+                    <label for="date-from">From</label>
+                    <input type="date" id="date-from">
+                    <label for="date-to">To</label>
+                    <input type="date" id="date-to">
+
+                    <button type="reset" id="clear-date">Clear</button>
+                </form>
+            </div>
         </div>
         <div class="chips" aria-label="Categories" role="group">
-            <button disabled aria-pressed="true">All expenses</button>
+            <button aria-pressed="true">All expenses</button>
             {% for category in expenses|map(attribute=2)|unique %}
-                <button disabled aria-pressed="false">{{ category }}</button>
+                <button aria-pressed="false">{{ category }}</button>
             {% endfor %}
         </div>
         {% for day, items in expenses|groupby(3)|reverse %}
             <section class="day">
                 <h3><time datetime="{{ day }}">{{ day }}</time></h3>
                 {% for id, cents, category, date, description in items %}
-                    <div class="transaction">
+                    <div class="transaction" id="expense-{{ id }}">
                         <span class="badge">{{ icon('coffee' if description and 'coffee' in description|lower else category|lower) }}</span>
                         <div class="details">
                             <strong>{{ description or category }}</strong>

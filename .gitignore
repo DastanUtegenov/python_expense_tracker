@@ -26,3 +26,21 @@ venv/
 .coverage
 htmlcov/
 *.log
+
+# Local Flask settings and credentials
+.flaskenv
+/instance/
+/.aws/
+
+# Python tooling and coverage reports
+.ruff_cache/
+.mypy_cache/
+.coverage.*
+coverage.xml
+
+# Editor temporary files and OS metadata
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
