@@ -660,7 +660,7 @@ input, textarea {
     font-size: clamp(12px, 1.6vw, 15px);
 }
 
-.overview header, .overview .recent li {
+.overview header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -809,9 +809,22 @@ input, textarea {
     text-decoration: underline;
 }
 
+.overview .recent ul {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 6ch minmax(10ch, max-content);
+}
+
 .overview .recent li {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
     padding-block: 1.15em;
     border-top: 1px solid var(--line);
+}
+
+.overview .recent li[hidden] {
+    display: none;
 }
 
 .overview .badge {
@@ -821,7 +834,13 @@ input, textarea {
 }
 
 .overview .recent time {
-    margin-right: 1em;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.overview .recent li > strong {
+    text-align: right;
+    padding-left: 1em;
 }
 
 @media (max-width: 400px) {

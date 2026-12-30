@@ -21,6 +21,8 @@ fetch('/api/expenses')
                 }
             }
         }
+        const currentDateElement = document.getElementById('current-date');
+        currentDateElement.textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
         monthTotal = monthTotal.map(total => total / 100);
         dailyAverage = monthTotal[monthNumber] / now.getDate();
         const monthTotalElement = document.getElementById('month-total');
@@ -33,6 +35,33 @@ fetch('/api/expenses')
         monthYearElement.textContent = now.toLocaleString('default', { month: 'long', year: 'numeric' });
         updateCategoryChart(categoryTotals);
         updateMonthlyChart(monthTotal.slice(0, monthNumber + 1), months.slice(0, monthNumber + 1));
+        const recentExpenses = [...expenses].sort((a, b) => new Date(b[3]) - new Date(a[3])).slice(0, 3);
+        const rows = document.querySelectorAll('.recent li');
+        for (let i = 0; i < recentExpenses.length; i++) {
+            const expense = recentExpenses[i];
+            const expenseDate = new Date(expense[3]);
+            const expenseDateString = expenseDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            const expenseAmount = (expense[1] / 100).toFixed(2);
+            const expenseCategory = expense[2];
+            const expenseDescription = expense[4];
+            const descriptionElement = document.getElementById(`description-${i + 1}`);
+            const categoryElement = document.getElementById(`category-${i + 1}`);
+            const dateElement = document.getElementById(`date-${i + 1}`);
+            const amountElement = document.getElementById(`amount-${i + 1}`);
+            if (expenseDescription) {
+                descriptionElement.textContent = expenseDescription;
+            } else {
+                descriptionElement.textContent = expenseCategory;
+            }
+            if (expenseCategory && expenseDescription) {
+                categoryElement.textContent = expenseCategory;
+            }
+            dateElement.textContent = expenseDateString;
+            amountElement.textContent = `$${expenseAmount}`;
+        }
+        for (let i = recentExpenses.length; i < rows.length; i++) {
+            rows[i].hidden = true;
+        }
     })
 
 function updateCategoryChart(categoryTotals) {

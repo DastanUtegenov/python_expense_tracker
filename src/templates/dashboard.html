@@ -5,7 +5,7 @@
     <header class="overview-heading">
         <div>
             <h1>Overview</h1>
-            <p><time datetime="2026-12-17">Thursday, December 17</time></p>
+            <p><time id="current-date"></time></p>
         </div>
         <a class="button button-primary" href="{{ url_for('create_new_expense') }}">+ Add expense</a>
     </header>
@@ -56,9 +56,9 @@
                         <circle cx="10" cy="19" r="1.5"/><circle cx="18" cy="19" r="1.5"/>
                     </svg>
                 </span>
-                <div class="details" id="description-1"><strong>Weekly groceries</strong><span>Groceries</span></div>
-                <time datetime="2026-12-17">Dec 17</time>
-                <strong>$42.80</strong>
+                <div class="details"><strong id="description-1"></strong><span id="category-1"></span></div>
+                <time id="date-1"></time>
+                <strong id="amount-1"></strong>
             </li>
             <li>
                 <span class="badge" aria-hidden="true">
@@ -66,9 +66,9 @@
                         <path d="M4 3v6a3 3 0 0 0 6 0V3M7 3v18M19 21V3q-5 2-4 11h4"/>
                     </svg>
                 </span>
-                <div class="details"><strong>Lunch</strong><span>Dining</span></div>
-                <time datetime="2026-12-16">Dec 16</time>
-                <strong>$12.50</strong>
+                <div class="details"><strong id="description-2"></strong><span id="category-2"></span></div>
+                <time id="date-2"></time>
+                <strong id="amount-2"></strong>
             </li>
             <li>
                 <span class="badge" aria-hidden="true">
@@ -77,9 +77,9 @@
                         <path d="M5 11h14M8 15h1m6 0h1M9 18l-3 3m9-3 3 3"/>
                     </svg>
                 </span>
-                <div class="details"><strong>Train ticket</strong><span>Transport</span></div>
-                <time datetime="2026-12-15">Dec 15</time>
-                <strong>$5.00</strong>
+                <div class="details"><strong id="description-3"></strong><span id="category-3"></span></div>
+                <time id="date-3"></time>
+                <strong id="amount-3"></strong>
             </li>
         </ul>
     </section>
